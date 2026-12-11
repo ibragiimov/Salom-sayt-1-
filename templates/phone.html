@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apple Store Uzbekistan</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f7;color:#1d1d1f}
+header{background:#ffffffdd;backdrop-filter:blur(15px);position:sticky;top:0;z-index:10;padding:17px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ddd}
+.logo{font-size:23px;font-weight:700}
+nav{display:flex;gap:24px}
+nav a{text-decoration:none;color:#333;font-size:14px}
+nav a:hover{color:#0071e3}
+.hero{text-align:center;padding:85px 20px 50px;background:white}
+.hero h1{font-size:clamp(38px,7vw,65px);letter-spacing:-2px}
+.hero p{color:#6e6e73;font-size:20px;margin:15px 0}
+.blue{color:#0071e3;text-decoration:none}
+.hero img{width:min(90%,600px);height:290px;object-fit:contain;margin-top:30px}
+.products{padding:65px 7%}
+.title{text-align:center;font-size:35px;margin-bottom:35px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.card{background:white;border-radius:20px;padding:25px;text-align:center;transition:.3s}
+.card:hover{transform:translateY(-7px);box-shadow:0 12px 35px #00000012}
+.card img{width:100%;height:190px;object-fit:contain;margin:15px 0}
+.card h3{font-size:22px;margin-bottom:8px}
+.card p{color:#6e6e73;margin-bottom:15px}
+.price{font-weight:bold;font-size:18px;margin-bottom:15px}
+button{background:#0071e3;color:white;border:none;padding:12px 23px;border-radius:25px;cursor:pointer;font-size:14px}
+button:hover{background:#005bbd}
+.cart{text-align:center;padding:55px 20px;background:white;margin-top:30px}
+.cart h2{font-size:30px;margin-bottom:20px}
+#cartItems{max-width:500px;margin:20px auto;text-align:left}
+.cart-item{padding:12px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:10px}
+.remove{background:#e53935;padding:6px 12px}
+footer{text-align:center;padding:30px;color:#777;font-size:13px}
+.search{display:block;width:min(90%,450px);margin:0 auto 30px;padding:14px 18px;border:1px solid #ddd;border-radius:25px;font-size:16px;outline:none}
+@media(max-width:600px){
+ header{padding:15px 5%;flex-direction:column;gap:13px}
+ nav{gap:13px;flex-wrap:wrap;justify-content:center}
+ nav a{font-size:12px}
+ .hero{padding-top:60px}
+ .hero img{height:220px}
+ .products{padding:45px 5%}
+ .title{font-size:29px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">🍎 Apple Store</div>
+ <nav>
+  <a href="#home">Bosh sahifa</a>
+  <a href="#products">Mahsulotlar</a>
+  <a href="#cart">Savatcha 🛒</a>
+ </nav>
+</header>
+
+<section class="hero" id="home">
+ <h1>Think Different.</h1>
+ <p>Innovatsiya. Sifat. Mukammallik.</p>
+ <a class="blue" href="#products">Xarid qilish →</a>
+ <br>
+ <img src="https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=900" alt="Premium smartphone">
+</section>
+
+<section class="products" id="products">
+ <h2 class="title">Mahsulotlar</h2>
+ <input class="search" id="search" placeholder="Mahsulot qidirish...">
+
+ <div class="grid" id="grid"></div>
+</section>
+
+<section class="cart" id="cart">
+ <h2>Savatchangiz 🛒</h2>
+ <div id="cartItems">Savatcha hozircha bo'sh.</div>
+ <h3 id="total">Jami: 0 so'm</h3>
+ <button onclick="order()">Buyurtma berish</button>
+</section>
+
+<footer>
+ © 2026 Apple Store Uzbekistan. Demo internet do'kon.
+</footer>
+
+<script>
+const products=[
+const modelNames = [
+"iPhone Duo",
+"iPhone 18 Pro Max",
+"iPhone 18 Pro",
+"iPhone Air",
+"iPhone 17 Pro Max",
+"iPhone 17 Pro",
+"iPhone 17",
+"iPhone 17e",
+"iPhone 16 Pro Max",
+"iPhone 16 Pro",
+"iPhone 16 Plus",
+"iPhone 16",
+"iPhone 16e",
+"iPhone 15 Pro Max",
+"iPhone 15 Pro",
+"iPhone 15 Plus",
+"iPhone 15",
+"iPhone 14 Pro Max",
+"iPhone 14 Pro",
+"iPhone 14 Plus",
+"iPhone 14",
+"iPhone 13 Pro Max",
+"iPhone 13 Pro",
+"iPhone 13",
+"iPhone 13 mini",
+"iPhone SE (3-avlod)",
+"iPhone 12 Pro Max",
+"iPhone 12 Pro",
+"iPhone 12",
+"iPhone 12 mini",
+"iPhone 11 Pro Max",
+"iPhone 11 Pro",
+"iPhone 11",
+"iPhone XS Max",
+"iPhone XS",
+"iPhone XR",
+"iPhone X",
+"iPhone 8 Plus",
+"iPhone 8",
+"iPhone 7 Plus",
+"iPhone 7",
+"iPhone SE (2-avlod)",
+"iPhone 6s Plus",
+"iPhone 6s",
+"iPhone 6 Plus",
+"iPhone 6",
+"iPhone SE (1-avlod)",
+"iPhone 5s",
+"iPhone 5c",
+"iPhone 5",
+"iPhone 4s",
+"iPhone 4",
+"iPhone 3GS",
+"iPhone 3G",
+"iPhone (1-avlod)"
+];
+
+const products = modelNames.map(name => ({
+ name,
+ price: 0,
+ img: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=500"
+}));
+}
+];
+
+let cart=[];
+
+function render(list=products){
+ const grid=document.getElementById("grid");
+ grid.innerHTML="";
+ list.forEach((p,index)=>{
+  grid.innerHTML+=`
+   <div class="card">
+    <img src="${p.img}" alt="${p.name}">
+    <h3>${p.name}</h3>
+    <p>Original Apple mahsuloti</p>
+    <div class="price">${p.price.toLocaleString("uz-UZ")} so'm</div>
+    <button onclick="addCart('${p.name}')">Savatchaga qo'shish</button>
+   </div>`;
+ });
+}
+
+function addCart(name){
+ const p=products.find(x=>x.name===name);
+ cart.push(p);
+ updateCart();
+}
+
+function removeCart(i){
+ cart.splice(i,1);
+ updateCart();
+}
+
+function updateCart(){
+ const box=document.getElementById("cartItems");
+ if(cart.length===0){
+  box.innerHTML="Savatcha hozircha bo'sh.";
+ }else{
+  box.innerHTML=cart.map((p,i)=>`
+   <div class="cart-item">
+    <span>${p.name}</span>
+    <span>${p.price.toLocaleString("uz-UZ")} so'm</span>
+    <button class="remove" onclick="removeCart(${i})">X</button>
+   </div>`).join("");
+ }
+ const total=cart.reduce((s,p)=>s+p.price,0);
+ document.getElementById("total").textContent=
+ "Jami: "+total.toLocaleString("uz-UZ")+" so'm";
+}
+
+document.getElementById("search").addEventListener("input",e=>{
+ const q=e.target.value.toLowerCase();
+ render(products.filter(p=>p.name.toLowerCase().includes(q)));
+});
+
+function order(){
+ if(cart.length===0){
+  alert("Avval savatchaga mahsulot qo'shing!");
+  return;
+ }
+ alert("Buyurtmangiz demo rejimida tayyorlandi. Haqiqiy buyurtma uchun to'lov va backend tizimi kerak.");
+}
+
+render();
+</script>
+
+</body>
+</html>

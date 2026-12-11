@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLANE STORE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial}
+body{background:#f1f5f9;color:#10213a}
+header{
+background:#071b38;color:white;padding:20px 6%;
+display:flex;justify-content:space-between;align-items:center;
+flex-wrap:wrap;gap:15px
+}
+.logo{font-size:26px;color:#38bdf8;font-weight:bold}
+.cart{background:#0284c7;padding:12px 18px;border-radius:10px}
+.hero{
+background:linear-gradient(120deg,#082f59,#0284c7);
+color:white;text-align:center;padding:65px 15px
+}
+.hero h1{font-size:38px;margin-bottom:12px}
+.search{text-align:center;padding:25px}
+.search input{
+width:90%;max-width:500px;padding:14px;
+border:2px solid #0284c7;border-radius:10px;font-size:16px
+}
+.products{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+gap:22px;padding:20px 6%
+}
+.card{
+background:white;border-radius:15px;overflow:hidden;
+box-shadow:0 5px 15px #0001;text-align:center;padding-bottom:20px
+}
+.card img{width:100%;height:165px;object-fit:cover}
+.card h3{margin:15px}
+.price{font-size:21px;color:#0284c7;font-weight:bold;margin:12px}
+button{
+border:0;background:#0284c7;color:white;padding:12px 18px;
+border-radius:8px;cursor:pointer;margin:5px
+}
+button:hover{background:#075985}
+.modal{
+display:none;position:fixed;inset:0;background:#0009;
+justify-content:center;align-items:center;padding:15px;z-index:5
+}
+.modal-box{
+background:white;padding:25px;border-radius:15px;
+width:100%;max-width:430px;max-height:90vh;overflow:auto
+}
+.modal-box h2{margin-bottom:15px}
+.modal-box input{
+width:100%;padding:13px;margin:9px 0;
+border:1px solid #aaa;border-radius:8px;font-size:16px
+}
+.close{background:#64748b}
+#cartItems{margin:15px 0;line-height:2}
+footer{
+background:#071b38;color:white;text-align:center;padding:25px;margin-top:30px
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">✈ PLANE STORE</div>
+<button class="cart" onclick="openCart()">
+🛒 Savatcha (<span id="count">0</span>)
+</button>
+</header>
+
+<section class="hero">
+<h1>PLANE STORE ✈️</h1>
+<p>Dunyodagi mashhur samolyotlarni bizdan xarid qiling!</p>
+</section>
+
+<div class="search">
+<input id="search" placeholder="Samolyot qidirish..."
+oninput="showProducts()">
+</div>
+
+<div class="products" id="products"></div>
+
+<!-- SAVATCHA -->
+<div class="modal" id="cartModal">
+<div class="modal-box">
+<h2>🛒 Savatchangiz</h2>
+<div id="cartItems"></div>
+<h3>Jami: $<span id="total">0</span></h3>
+<button onclick="checkout()">Sotib olish</button>
+<button class="close" onclick="closeModal('cartModal')">Yopish</button>
+</div>
+</div>
+
+<!-- BUYURTMA -->
+<div class="modal" id="orderModal">
+<div class="modal-box">
+<h2>📦 Buyurtma berish</h2>
+<p>Ma'lumotlaringizni kiriting:</p>
+
+<form id="orderForm">
+<input id="name" placeholder="Ismingiz va familiyangiz"
+required>
+
+<input id="email" type="email"
+placeholder="Email manzilingiz" required>
+
+<input id="phone" type="tel"
+placeholder="+998 90 123 45 67" required>
+
+<h3>Jami: $<span id="orderTotal">0</span></h3>
+
+<button type="submit">Buyurtmani tasdiqlash</button>
+<button type="button" class="close"
+onclick="closeModal('orderModal')">Bekor qilish</button>
+</form>
+</div>
+</div>
+
+<footer>
+<h3>✈ PLANE STORE</h3>
+<p>Samolyotlar internet do'koni © 2026</p>
+</footer>
+
+<script>
+const planes = [
+["Boeing 737",89000000,"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600"],
+["Boeing 747",150000000,"https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=600"],
+["Boeing 777",200000000,"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600"],
+["Boeing 787 Dreamliner",230000000,"https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=600"],
+["Airbus A220",80000000,"https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=600"],
+["Airbus A320",95000000,"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600"],
+["Airbus A330",170000000,"https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=600"],
+["Airbus A350",250000000,"https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=600"],
+["Airbus A380",300000000,"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600"],
+["Cessna 172",450000,"https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=600"],
+["Cessna Citation",15000000,"https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=600"],
+["Gulfstream G650",70000000,"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600"],
+["Bombardier Global 7500",75000000,"https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=600"],
+["Embraer E190",60000000,"https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=600"],
+["Concorde",100000000,"https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=600"],
+["Antonov An-225",300000000,"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600"],
+["Antonov An-124",150000000,"https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=600"],
+["ATR 72",25000000,"https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=600"],
+["Pilatus PC-12",6000000,"https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=600"],
+["Beechcraft King Air",8000000,"https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=600"],
+["Cirrus Vision Jet",3000000,"https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=600"],
+["Piper PA-28",350000,"https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=600"],
+["Dassault Falcon 8X",60000000,"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600"],
+["McDonnell Douglas MD-11",120000000,"https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=600"]
+];
+
+let cart=[];
+
+function money(n){
+ return n.toLocaleString("en-US");
+}
+
+function showProducts(){
+ let q=document.getElementById("search").value.toLowerCase();
+ let html="";
+ planes.forEach((p,i)=>{
+ if(p[0].toLowerCase().includes(q)){
+ html+=`
+ <div class="card">
+ <img src="${p[2]}" alt="${p[0]}" loading="lazy"
+ onerror="this.src='https://placehold.co/600x300?text=Plane'">
+ <h3>${p[0]}</h3>
+ <div class="price">$${money(p[1])}</div>
+ <button onclick="addCart(${i})">🛒 Savatchaga</button>
+ </div>`;
+ }
+ });
+ document.getElementById("products").innerHTML=
+ html||"<p>Samolyot topilmadi</p>";
+}
+
+function addCart(i){
+ cart.push(i);
+ updateCount();
+ alert(planes[i][0]+" savatchaga qo'shildi!");
+}
+
+function updateCount(){
+ document.getElementById("count").innerText=cart.length;
+}
+
+function openCart(){
+ let html="";
+ let total=0;
+
+ cart.forEach((i,index)=>{
+ total+=planes[i][1];
+ html+=`
+ <div>
+ ${planes[i][0]} - $${money(planes[i][1])}
+ <button onclick="removeCart(${index})">❌</button>
+ </div>`;
+ });
+
+ document.getElementById("cartItems").innerHTML=
+ html||"Savatcha bo'sh";
+
+ document.getElementById("total").innerText=money(total);
+ document.getElementById("cartModal").style.display="flex";
+}
+
+function removeCart(index){
+ cart.splice(index,1);
+ updateCount();
+ openCart();
+}
+
+function checkout(){
+ if(cart.length===0){
+ alert("Avval savatchaga samolyot qo'shing!");
+ return;
+ }
+
+ let total=cart.reduce((sum,i)=>sum+planes[i][1],0);
+ document.getElementById("orderTotal").innerText=money(total);
+ closeModal("cartModal");
+ document.getElementById("orderModal").style.display="flex";
+}
+
+function closeModal(id){
+ document.getElementById(id).style.display="none";
+}
+
+document.getElementById("orderForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ if(cart.length===0)return;
+
+ let name=document.getElementById("name").value;
+ let email=document.getElementById("email").value;
+ let phone=document.getElementById("phone").value;
+ let total=cart.reduce((sum,i)=>sum+planes[i][1],0);
+
+ let order={
+ name,email,phone,
+ planes:cart.map(i=>planes[i][0]),
+ total
+ };
+
+ alert(
+ "Buyurtmangiz qabul qilindi!\n"+
+ "Ism: "+name+"\n"+
+ "Email: "+email+"\n"+
+ "Telefon: "+phone+"\n"+
+ "Jami: $"+money(total)
+ );
+
+ console.log("Buyurtma:",order);
+
+ cart=[];
+ updateCount();
+ closeModal("orderModal");
+ document.getElementById("orderForm").reset();
+});
+
+showProducts();
+</script>
+</body>
+</html>
